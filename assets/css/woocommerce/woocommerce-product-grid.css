@@ -26,6 +26,8 @@
 .woocommerce-page ul.products li.product {
   transition: none !important;
   will-change: auto;
+  min-width: 0 !important;
+  max-width: 100% !important;
 }
 
 /* === COLUMN LAYOUTS === */
@@ -33,21 +35,21 @@
 /* 2 Columns */
 .woocommerce ul.products[data-columns="2"],
 .woocommerce-page ul.products[data-columns="2"] {
-  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 2rem !important;
 }
 
 /* 3 Columns */
 .woocommerce ul.products[data-columns="3"],
 .woocommerce-page ul.products[data-columns="3"] {
-  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 1.75rem !important;
 }
 
 /* 4 Columns (Default) */
 .woocommerce ul.products[data-columns="4"],
 .woocommerce-page ul.products[data-columns="4"] {
-  grid-template-columns: repeat(4, 1fr) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 1.75rem !important;
 }
 
@@ -56,7 +58,7 @@
 @media (min-width: 1024px) and (max-width: 1399px) {
   .woocommerce ul.products[data-columns="4"],
   .woocommerce-page ul.products[data-columns="4"] {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 
@@ -65,12 +67,12 @@
   .woocommerce ul.products[data-columns="3"],
   .woocommerce-page ul.products[data-columns="4"],
   .woocommerce-page ul.products[data-columns="3"] {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .woocommerce ul.products[data-columns="2"],
   .woocommerce-page ul.products[data-columns="2"] {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
@@ -79,7 +81,7 @@
   .woocommerce-page ul.products,
   .woocommerce ul.products.columns-3,
   .woocommerce-page ul.products.columns-3 {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
@@ -93,7 +95,7 @@
   .woocommerce-page ul.products[data-columns="2"],
   .woocommerce-page ul.products[data-columns="3"],
   .woocommerce-page ul.products[data-columns="4"] {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 1.25rem !important;
   }
 }
@@ -267,6 +269,8 @@
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
 }
 
 .woocommerce ul.products li.product .wbr-card__title a,
@@ -286,6 +290,8 @@
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
 }
 
 /* === FOOTER (price pill + button) === */
