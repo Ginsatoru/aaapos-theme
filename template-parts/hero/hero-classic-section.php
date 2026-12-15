@@ -9,7 +9,7 @@
  *
  * Performance: the first visible hero image (video fallback, first slide, or
  * static image) loads eagerly with high priority, since it is the page's main
- * content (LCP). Later slides stay lazy. inc/core/enqueue.php preloads the same image.
+ * content (LCP). Later slides stay lazy. inc/enqueue.php preloads the same image.
  */
 
     // =========================================================================
@@ -52,7 +52,7 @@
 
     // Default fallback image (used for the slideshow/static background
     // when no slide image has been uploaded for a given slot).
-    $default_image = get_template_directory_uri() . '/assets/images/herobg.png';
+    $default_image = get_template_directory_uri() . '/images/herobg.png';
     $default_images = array($default_image, $default_image, $default_image, $default_image);
 
     // hero-classic-mode scopes assets/css/components/hero-classic.css so it
@@ -249,17 +249,11 @@
                         <?php if ($primary_btn_text): ?>
                             <a href="<?php echo esc_url($primary_btn_link); ?>" class="hero-btn hero-btn-primary">
                                 <?php echo esc_html($primary_btn_text); ?>
-                                <svg class="hero-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                                </svg>
                             </a>
                         <?php endif; ?>
 
                         <?php if ($secondary_btn_text): ?>
                             <a href="<?php echo esc_url($secondary_btn_link); ?>" class="hero-btn hero-btn-secondary">
-                                <svg class="hero-btn-icon-left" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
                                 <?php echo esc_html($secondary_btn_text); ?>
                             </a>
                         <?php endif; ?>
@@ -271,9 +265,7 @@
                         <div class="notification-content">
                             <?php if ($notification_icon): ?>
                             <div class="notification-icon">
-                                <?php echo wp_get_attachment_image($notification_icon, 'thumbnail', false, array(
-                                    'alt' => esc_attr($notification_title),
-                                )); ?>
+                                <img src="<?php echo esc_url(wp_get_attachment_url($notification_icon)); ?>" alt="<?php echo esc_attr($notification_title); ?>" decoding="async">
                             </div>
                             <?php endif; ?>
 

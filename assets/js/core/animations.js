@@ -109,19 +109,22 @@ class MRAnimations {
      * (the Work.jsx SliceText mechanic). Returns the next word index.
      */
     wrapWords(root, skip, index = 0, step = 0.055) {
+        const isFlex = /flex|grid/.test(getComputedStyle(root).display);
         Array.from(root.childNodes).forEach(child => {
             if (child.nodeType === Node.TEXT_NODE) {
                 if (!child.textContent.trim()) return;
                 const frag = document.createDocumentFragment();
+                let spaced = false;
                 child.textContent.split(/(\s+)/).forEach(part => {
                     if (!part) return;
                     if (/^\s+$/.test(part)) {
                         frag.appendChild(document.createTextNode(part));
+                        spaced = true;
                         return;
                     }
                     const wrap = document.createElement('span');
                     const word = document.createElement('span');
-                    wrap.className = 'w-word-wrap';
+                    wrap.className = 'w-word-wrap' + (isFlex && spaced ? ' w-sp' : '');
                     word.className = 'w-word';
                     word.style.transitionDelay = (index++ * step) + 's';
                     word.textContent = part;
@@ -159,8 +162,7 @@ class MRAnimations {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         document.querySelectorAll('h1[data-animate], h2[data-animate], h3[data-animate]').forEach(heading => {
-            // .error-title (404 digits) uses background-clip:text, which word-wrapping breaks
-            if (heading.closest('.site-header, .top-bar') || heading.classList.contains('w-split') || heading.classList.contains('error-title')) return;
+            if (heading.closest('.site-header, .top-bar') || heading.classList.contains('w-split')) return;
             this.wrapWords(heading, 'br, svg, img');
             heading.classList.add('w-split');
         });

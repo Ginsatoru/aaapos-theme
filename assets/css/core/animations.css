@@ -596,6 +596,12 @@
     vertical-align: bottom;
 }
 
+/* In flex links (e.g. nav items) the browser drops the space between words,
+   so the JS marks the following word and we restore the gap here */
+.w-word-wrap.w-sp {
+    margin-left: 0.28em;
+}
+
 .w-word {
     display: inline-block;
     transform: translateY(110%);
