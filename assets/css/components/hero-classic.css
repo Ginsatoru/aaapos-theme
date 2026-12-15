@@ -14,7 +14,9 @@
 /* Hero Section (root element) */
 .hero-section.hero-classic-mode {
   position: relative;
-  height: 75vh;
+  --hero-offset: 0px;
+  height: calc(100vh - var(--hero-offset));
+  height: calc(100svh - var(--hero-offset));
   min-height: 560px;
   overflow: hidden;
   margin: 0 !important;
@@ -27,16 +29,34 @@
   background-color: var(--color-black);
 }
 
+/* Normal header: the hero fills the screen below the header. With the
+   transparent header (body.has-transparent-hero) the offset stays 0. */
+body:not(.has-transparent-hero) .hero-section.hero-classic-mode {
+  --hero-offset: 64px;
+}
+
+@media (min-width: 768px) {
+  body:not(.has-transparent-hero) .hero-section.hero-classic-mode {
+    --hero-offset: 76px;
+  }
+
+  body.has-topbar:not(.has-transparent-hero) .hero-section.hero-classic-mode {
+    --hero-offset: 114px;
+  }
+}
+
 @media (min-width: 768px) {
   .hero-section.hero-classic-mode {
-    height: 80vh;
+    height: calc(100vh - var(--hero-offset));
+    height: calc(100svh - var(--hero-offset));
     min-height: 610px;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-section.hero-classic-mode {
-    height: 82vh;
+    height: calc(100vh - var(--hero-offset));
+    height: calc(100svh - var(--hero-offset));
     min-height: 650px;
   }
 }
@@ -618,8 +638,16 @@
 @media (max-width: 1023px) {
   .hero-section.hero-classic-mode {
     height: auto;
-    min-height: auto;
+    min-height: calc(100vh - var(--hero-offset));
+    min-height: calc(100svh - var(--hero-offset));
     padding: 2.75rem 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-classic-mode .hero-content-wrapper {
+    width: 100%;
+    height: auto;
   }
 
   .hero-classic-mode .hero-content {

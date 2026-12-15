@@ -65,6 +65,22 @@ function mr_hero_customizer($wp_customize) {
         'priority' => 2,
     ));
 
+    // Transparent header over the Classic hero (front page only)
+    $wp_customize->add_setting('hero_transparent_header', array(
+        'default' => false,
+        'sanitize_callback' => 'wp_validate_boolean',
+        'transport' => 'refresh',
+    ));
+
+    $wp_customize->add_control('hero_transparent_header', array(
+        'label' => __('Transparent Header over Hero', 'macedon-ranges'),
+        'description' => __('Classic hero only. The top bar and menu sit on the hero with a transparent background and turn solid after scrolling. Needs Sticky Header on.', 'macedon-ranges'),
+        'section' => 'mr_hero',
+        'type' => 'checkbox',
+        'priority' => 3,
+        'active_callback' => 'mr_hero_is_classic',
+    ));
+
     // Each design registers its own controls into the same 'mr_hero'
     // section - see inc/customizer/hero-modern.php and hero-classic.php.
     mr_hero_modern_controls($wp_customize);

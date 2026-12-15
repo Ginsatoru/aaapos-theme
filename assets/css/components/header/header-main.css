@@ -462,3 +462,96 @@ body.menu-open {
     margin-top: 0px !important;
   }
 }
+
+/* ==========================================================================
+   HOME HERO OVERLAY
+   When Customizer > Hero Section > Transparent Header over Hero is on (Classic hero, front page) the top bar and header sit on top
+   of the hero with a transparent background and white text/logo. After the
+   page is scrolled (body.scrolled, set by header-scroll.js) they return to
+   the normal white header and brand top bar. Delete this whole block to
+   switch the effect off.
+   ========================================================================== */
+
+/* Hero starts at the very top of the page, behind the fixed header */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode) .site {
+  padding-top: 0 !important;
+}
+
+/* Keep the hero text clear of the overlaid header */
+@media (min-width: 768px) {
+  body.has-transparent-hero.has-sticky-header.has-topbar:has(.hero-classic-mode) .hero-section .hero-content-wrapper {
+    padding-top: 114px;
+  }
+
+  body.has-transparent-hero.has-sticky-header.has-topbar.admin-bar:has(.hero-classic-mode) .hero-section .hero-content-wrapper {
+    padding-top: 146px;
+  }
+}
+
+/* Smooth change between transparent and solid */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode) .top-bar {
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+/* ----- Transparent state (not scrolled) ----- */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .top-bar {
+  background: transparent;
+}
+
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .site-header {
+  background: transparent;
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+/* White icons, search and account */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-action,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-action:hover,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-action:focus-visible,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-submit svg {
+  color: #ffffff !important;
+}
+
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-action:hover,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-action:focus-visible,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-submit:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-submit img {
+  filter: brightness(0) invert(1);
+}
+
+/* Search bar: transparent with a white border, white text and icon */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-field,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-field:focus,
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-field:focus-visible {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .header-search-bar .search-field::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Desktop menu: white links, translucent hover pill */
+@media (min-width: 1024px) {
+  body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .nav-menu > li > a,
+  body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .nav-menu > li > a:hover,
+  body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .nav-menu > li.current-menu-item > a {
+    color: #ffffff !important;
+  }
+
+  body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .nav-menu > li > a::before {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Mobile hamburger: white, dark again while the menu panel is open */
+body.has-transparent-hero.has-sticky-header:has(.hero-classic-mode):not(.scrolled) .mobile-menu-toggle[aria-expanded="false"] span {
+  background: #ffffff;
+}
