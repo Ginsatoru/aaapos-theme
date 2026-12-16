@@ -144,7 +144,11 @@
 .single-product div.product {
   display: grid !important;
   grid-template-columns: 48% 48% !important;
-  gap: 4% !important;
+  /* Row gap must be a fixed length. A % row gap is resolved against the grid's
+     own height, so on pages with a long description it grew huge and pushed
+     the related products down over the footer. */
+  row-gap: clamp(1.5rem, 3vw, 3rem) !important;
+  column-gap: 4% !important;
   align-items: start !important;
   position: relative !important;
 }
@@ -181,7 +185,7 @@
 .single-product .related.products ul.products,
 .single-product .upsells.products ul.products {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, 1fr) !important;
   gap: 1.5rem !important;
   width: 100% !important;
   margin: 0 !important;
@@ -195,7 +199,7 @@
 @media (max-width: 1199px) {
   .single-product .related.products ul.products,
   .single-product .upsells.products ul.products {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, 1fr) !important;
   }
 }
 
@@ -222,7 +226,7 @@
 
   .single-product .related.products ul.products,
   .single-product .upsells.products ul.products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 

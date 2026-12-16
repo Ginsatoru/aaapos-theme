@@ -73,7 +73,7 @@
   max-width: 58px !important;
   padding: 0.75rem 1rem !important;
   border-radius: 8px !important;
-  border-width: 2px !important;
+  border-width: 1px !important;
 }
   
   /* Prevent body scroll */
@@ -229,7 +229,7 @@
     min-width: 55px !important;
     padding: 0.5rem 0.75rem !important;
     border-radius: 8px !important;
-    border-width: 2px !important;
+    border-width: 1px !important;
     transition: transform 0.2s ease !important;
     display: flex !important;
     align-items: center !important;
@@ -312,7 +312,7 @@
     min-width: 50px !important;
     padding: 0.5rem 0.625rem !important;
     border-radius: 7px !important;
-    border-width: 1.5px !important;
+    border-width: 1px !important;
   }
 
   .single-product .payment-icon img,
@@ -418,7 +418,7 @@
   /* Related products - 3 columns */
   .single-product .related.products ul.products,
   .single-product .upsells.products ul.products {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     gap: 1.25rem !important;
   }
 }
@@ -482,7 +482,7 @@
   /* Related products - 2 columns */
   .single-product .related.products ul.products,
   .single-product .upsells.products ul.products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 
@@ -665,7 +665,7 @@
   /* Related products - 2 columns */
   .single-product .related.products ul.products,
   .single-product .upsells.products ul.products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 1rem !important;
   }
   
@@ -745,7 +745,7 @@
   .flex-control-thumbs li img {
     height: 45px !important;
     border-radius: 3px !important;
-    border-width: 1.5px !important;
+    border-width: 1px !important;
   }
   
   /* Product summary */
@@ -823,7 +823,7 @@
   .single-product .color-swatch {
     width: 26px !important;
     height: 26px !important;
-    border-width: 1.5px !important;
+    border-width: 1px !important;
   }
   
   /* Size buttons - compact */
@@ -1179,4 +1179,29 @@
     box-shadow: none !important;
     border: 1px solid #000 !important;
   }
+}
+
+/* ============================================
+   SPACE BEFORE THE FOOTER (keep last in this file)
+   Small, even gap under the last section (related products, or the tabs
+   when there are none) instead of several large margins stacked up.
+   ============================================ */
+.single-product div.product {
+  margin-bottom: 0 !important;
+}
+
+.single-product .related.products,
+.single-product .upsells.products {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.single-product .related.products ul.products,
+.single-product .upsells.products ul.products {
+  margin-bottom: 0 !important;
+}
+
+.single-product .site-main,
+.single-product #main {
+  padding-bottom: 3rem !important;
 }

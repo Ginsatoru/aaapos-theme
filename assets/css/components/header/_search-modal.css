@@ -99,7 +99,7 @@ html.ssm-open {
   padding: 4px 8px;
   border: 0;
   border-radius: 6px;
-  background: var(--color-bg-hover);
+  background: #F3F5FA;
   color: #6b7280;
   font-size: 0.75rem;
   line-height: 1;
@@ -107,7 +107,7 @@ html.ssm-open {
 }
 
 .site-search-modal .ssm-esc:hover {
-  background: #e5e7ea;
+  background: #E7EAF3;
 }
 
 /* Body */
@@ -163,7 +163,7 @@ html.ssm-open {
   padding: 8px 14px;
   border: 0;
   border-radius: 8px;
-  background: var(--color-bg-hover);
+  background: #F3F5FA;
   color: #374151;
   font-size: 0.875rem;
   font-weight: 400;
@@ -178,7 +178,7 @@ html.ssm-open {
 }
 
 .site-search-modal .ssm-chip:hover {
-  background: #e5e7ea;
+  background: #E7EAF3;
 }
 
 .ssm-cards {
@@ -190,11 +190,11 @@ html.ssm-open {
 .site-search-modal .ssm-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 10px;
   border: 0;
   border-radius: 8px;
-  background: var(--color-bg-hover);
+  background: #F3F5FA;
   color: #374151;
   font-size: 0.875rem;
   text-decoration: none;
@@ -202,8 +202,32 @@ html.ssm-open {
 }
 
 .site-search-modal .ssm-card:hover {
-  background: #e5e7ea;
+  background: #E7EAF3;
   color: #000000;
+}
+
+/* Category name: always one line. A long name is faded at the right edge
+   and slides into view on hover. */
+.site-search-modal .ssm-card-name {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+}
+
+.site-search-modal .ssm-card-name > span {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+  transition: transform 0.3s ease;
+}
+
+.site-search-modal .ssm-card:hover .ssm-card-name > span,
+.site-search-modal .ssm-card:focus-visible .ssm-card-name > span {
+  transform: translateX(min(0px, calc(100cqw - 100%)));
+  transition: transform 1.8s ease-in-out 0.2s;
 }
 
 .site-search-modal .ssm-card img {
@@ -246,7 +270,7 @@ html.ssm-open {
 
 .site-search-modal .ssm-results .search-result-link:hover,
 .site-search-modal .ssm-results .search-result-link:focus-visible {
-  background: var(--color-bg-hover);
+  background: #F3F5FA;
   outline: none;
 }
 

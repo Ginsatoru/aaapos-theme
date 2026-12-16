@@ -69,7 +69,7 @@ $trend_svg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
                         ?>
                             <a class="ssm-card" href="<?php echo esc_url(get_term_link($cat)); ?>">
                                 <?php if ($thumb) : ?><img src="<?php echo esc_url($thumb); ?>" alt="" width="32" height="32" loading="lazy"><?php endif; ?>
-                                <span><?php echo esc_html($cat->name); ?></span>
+                                <span class="ssm-card-name"><span><?php echo esc_html($cat->name); ?></span></span>
                             </a>
                         <?php endforeach; ?>
                     </div>

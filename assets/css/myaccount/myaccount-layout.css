@@ -31,10 +31,14 @@ body.woocommerce-account .content-area {
   margin-top: 0 !important;
   padding-top: var(--space-6);
   background: var(--color-bg-secondary);
-  padding-bottom: var(--space-8);
+  /* No bottom padding: this class is on <body>, so padding here showed as a
+     white strip under the footer */
+  padding-bottom: 0;
 }
 
-.woocommerce-account .container {
+/* Scoped to the page content: unscoped, this also hit the header and footer
+   .container wrappers and added 50px of dark space under the footer bar */
+.woocommerce-account .site-main .container {
   margin-bottom: 50px;
   max-width: 1400px;
 }
