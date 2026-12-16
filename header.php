@@ -365,7 +365,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                 
                                 <div class="account-dropdown">
                                     <div class="account-dropdown-header">
-                                        <img src="<?php echo esc_url(get_template_directory_uri() . '/images/icons/profile-icon.png'); ?>" alt="" class="account-avatar" width="40" height="40">
+                                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/icons/profile-icon.png'); ?>" alt="" class="account-avatar" width="40" height="40">
                                         <div class="account-dropdown-info">
                                             <span class="account-name"><?php echo esc_html($current_user->display_name); ?></span>
                                             <span class="account-email"><?php echo esc_html($current_user->user_email); ?></span>
@@ -528,7 +528,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                     else: ?>
                                         <li class="cart-dropdown-empty">
                                             <?php // Lazy: the dropdown is hidden until opened, so most visitors never download this ?>
-                                            <img src="<?php echo esc_url(get_template_directory_uri() . '/images/icons/sick.png'); ?>" alt="" width="48" height="48" class="cart-dropdown-empty-icon" loading="lazy" decoding="async"><p><?php esc_html_e('Your cart is empty.', 'aaapos'); ?></p>
+                                            <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/icons/sick.png'); ?>" alt="" width="48" height="48" class="cart-dropdown-empty-icon" loading="lazy" decoding="async"><p><?php esc_html_e('Your cart is empty.', 'aaapos'); ?></p>
                                         </li>
                                     <?php endif; ?>
                                 </ul>
