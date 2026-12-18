@@ -109,6 +109,13 @@
     text-decoration: none;
     box-shadow: none;
     border: none;
+    /* Keeps the rounded corners clean while the photo zooms on hover */
+    isolation: isolate;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+.blog-preview .blog-card:hover {
+    transform: none;
 }
 
 .blog-preview .blog-card__image {
@@ -121,11 +128,11 @@
     display: block;
     margin: 0;
     border-radius: 0;
-    transition: transform 0.5s ease;
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .blog-preview .blog-card:hover .blog-card__image {
-    transform: scale(1.05);
+    transform: scale(1.12);
 }
 
 .blog-preview .blog-card::after {

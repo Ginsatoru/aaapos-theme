@@ -82,9 +82,9 @@ global $shop_search_url, $current_archive_url, $clear_filters_url,
                 <span><?php esc_html_e('Filters', 'aaapos-prime'); ?></span>
             </button>
 
-            <div class="shop-filter__panel" id="aaapos-shop-filter-panel" hidden>
+            <div class="shop-filter__panel ui-pop" id="aaapos-shop-filter-panel" hidden>
 
-                <form method="GET" action="<?php echo $current_archive_url; ?>" id="aaapos-shop-filter-form">
+                <form method="GET" action="<?php echo $current_archive_url; ?>" id="aaapos-shop-filter-form" class="ui-pop-items">
 
                     <?php if (!empty($raw_search_query)) : ?>
                         <!-- Preserve the search term/post type across sort/price changes -->
@@ -238,20 +238,21 @@ global $shop_search_url, $current_archive_url, $clear_filters_url,
     var panel  = document.getElementById('aaapos-shop-filter-panel');
     var wrap   = document.getElementById('aaapos-shop-filter-wrap');
 
+    // Animation handled by the shared ui-pop (assets/js/core/ui-pop.js)
     function openPanel() {
-        panel.hidden = false;
+        aaaposPop.open(panel);
         toggle.setAttribute('aria-expanded', 'true');
     }
 
     function closePanel() {
-        panel.hidden = true;
+        aaaposPop.close(panel);
         toggle.setAttribute('aria-expanded', 'false');
     }
 
     if (toggle && panel) {
         toggle.addEventListener('click', function (e) {
             e.stopPropagation();
-            if (panel.hidden) {
+            if (!aaaposPop.isOpen(panel)) {
                 openPanel();
             } else {
                 closePanel();
@@ -259,13 +260,13 @@ global $shop_search_url, $current_archive_url, $clear_filters_url,
         });
 
         document.addEventListener('click', function (e) {
-            if (wrap && !wrap.contains(e.target) && !panel.hidden) {
+            if (wrap && !wrap.contains(e.target) && aaaposPop.isOpen(panel)) {
                 closePanel();
             }
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !panel.hidden) {
+            if (e.key === 'Escape' && aaaposPop.isOpen(panel)) {
                 closePanel();
             }
         });

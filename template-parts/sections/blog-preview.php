@@ -30,17 +30,14 @@ $blog_posts = new WP_Query(array(
         </div>
 
         <?php if ($blog_posts->have_posts()) : ?>
-            <div class="blog-grid">
+            <!-- Cards fade in one by one as a group (data-animate="stagger",
+                 see ui-pop.css) so the delays stay even -->
+            <div class="blog-grid" data-animate="stagger" data-animate-delay="100">
                 <?php 
-                $delay = 200; // Starting delay for stagger
                 while ($blog_posts->have_posts()) : 
                     $blog_posts->the_post(); 
                 ?>
-                    <!-- Blog Card with Staggered Animation -->
-                    <a href="<?php the_permalink(); ?>" 
-                       class="blog-card"
-                       data-animate="fade-up" 
-                       data-animate-delay="<?php echo esc_attr($delay); ?>">
+                    <a href="<?php the_permalink(); ?>" class="blog-card">
 
                         <?php if (has_post_thumbnail()) : ?>
                             <?php the_post_thumbnail('mr-blog-card', array('class' => 'blog-card__image')); ?>
@@ -62,9 +59,7 @@ $blog_posts = new WP_Query(array(
                             ); ?></span>
                         </span>
                     </a>
-                <?php 
-                    $delay += 150; // Increment delay for stagger
-                endwhile; ?>
+                <?php endwhile; ?>
                 <?php wp_reset_postdata(); ?>
             </div>
         <?php else : ?>

@@ -168,6 +168,15 @@ function aaapos_woocommerce_setup()
 add_action("after_setup_theme", "aaapos_woocommerce_setup");
 
 /**
+ * Product gallery slide speed: a little slower so the theme's soft ease
+ * (product-gallery.css) can play out, matching the other animations.
+ */
+add_filter('woocommerce_single_product_carousel_options', function ($options) {
+    $options['animationSpeed'] = 700;
+    return $options;
+});
+
+/**
  * Get a product category's image URL, always falling back to the
  * WooCommerce placeholder if no thumbnail is set OR the attachment
  * no longer resolves to a valid URL (e.g. deleted media / missing size).
@@ -374,8 +383,10 @@ function aaapos_ajax_add_to_cart_handler() {
         $fragments['.cart-total'] = ob_get_clean();
     }
     
-    // Fragment 5: Full cart dropdown items list
+    // Fragment 5: Full cart dropdown items list (wrapped in its <ul>, see
+    // mr_refresh_cart_fragments() in inc/core/ajax.php)
     ob_start();
+    echo '<ul class="cart-dropdown-items ui-pop-items">';
     if ($cart_count > 0):
         $cart_items = WC()->cart->get_cart();
         foreach ($cart_items as $cart_item_key_loop => $cart_item):
@@ -407,6 +418,7 @@ function aaapos_ajax_add_to_cart_handler() {
             <p><?php esc_html_e('Your cart is empty.', 'aaapos'); ?></p>
         </li>
     <?php endif;
+    echo '</ul>';
     $fragments['.cart-dropdown-items'] = ob_get_clean();
     
     // Apply WooCommerce filter to allow other plugins to add fragments
@@ -1377,11 +1389,26 @@ if ( ! function_exists( 'aaapos_render_category_filter' ) ) {
                     nextBtn.disabled = track.scrollLeft >= maxScroll - 4;
                 }
 
+                // Jump straight to the next/previous page, then let its
+                // cards fade up one by one (same feel as the dropdowns)
+                // instead of sliding the whole row across.
+                var pages = track.querySelectorAll('.category-filter-page');
+
                 function scrollByPage(direction) {
-                    track.scrollBy({
-                        left: direction * track.clientWidth,
-                        behavior: 'smooth'
-                    });
+                    var width = track.clientWidth;
+                    var index = Math.round(track.scrollLeft / width) + direction;
+                    index = Math.max(0, Math.min(pages.length - 1, index));
+
+                    track.style.scrollBehavior = 'auto';
+                    track.scrollLeft = index * width;
+                    track.style.scrollBehavior = '';
+
+                    var page = pages[index];
+                    if (!page) return;
+                    page.style.setProperty('--cat-dir', direction);
+                    page.classList.remove('is-entering');
+                    void page.offsetWidth; // restart the animation
+                    page.classList.add('is-entering');
                 }
 
                 prevBtn.addEventListener('click', function () { scrollByPage(-1); });
@@ -2709,4 +2736,4 @@ add_action('woocommerce_product_query', function ($q) {
     if (!is_admin()) {
         $q->set('post_status', 'publish');
     }
-});
+});

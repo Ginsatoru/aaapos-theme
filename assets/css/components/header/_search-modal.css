@@ -48,18 +48,10 @@ html.ssm-open {
   border-radius: 16px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(-8px) scale(0.98);
-  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.site-search-modal.is-open .ssm-backdrop,
-.site-search-modal.is-open .ssm-panel {
+.site-search-modal.is-open .ssm-backdrop {
   opacity: 1;
-}
-
-.site-search-modal.is-open .ssm-panel {
-  transform: none;
 }
 
 /* Search row */
@@ -100,7 +92,7 @@ html.ssm-open {
   border: 0;
   border-radius: 6px;
   background: #F3F5FA;
-  color: #6b7280;
+  color: #000000;
   font-size: 0.75rem;
   line-height: 1;
   cursor: pointer;
@@ -164,7 +156,7 @@ html.ssm-open {
   border: 0;
   border-radius: 8px;
   background: #F3F5FA;
-  color: #374151;
+  color: #000000;
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.2;
@@ -195,7 +187,7 @@ html.ssm-open {
   border: 0;
   border-radius: 8px;
   background: #F3F5FA;
-  color: #374151;
+  color: #000000;
   font-size: 0.875rem;
   text-decoration: none;
   transition: background 0.2s ease;
@@ -318,7 +310,7 @@ html.ssm-open {
 .ssm-results .no-results {
   margin: 16px 0 4px;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: #000000;
 }
 
 /* Loading skeleton while results are fetched */

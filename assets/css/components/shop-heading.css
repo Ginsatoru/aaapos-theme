@@ -220,6 +220,15 @@
     display: none;
 }
 
+.shop-filter__toggle {
+    transition: background 0.15s ease, transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.shop-filter__toggle:active {
+    transform: scale(0.95);
+}
+
+
 .shop-filter__group {
     display: flex;
     flex-direction: column;
@@ -384,6 +393,7 @@
     font-weight: 600;
     color: #111;
     padding: 0 2px;
+    font-variant-numeric: tabular-nums; /* equal width digits, so counting doesn't jitter */
 }
 
 .shop-filter__range-wrap {
@@ -529,9 +539,86 @@
         flex: 1;
     }
 
+    /* Anchor the panel to the whole toolbar (not the Filters button,
+       which sits mid-row) so it spans the toolbar width and never runs
+       off screen */
+    .shop-toolbar {
+        position: relative;
+    }
+
+    .shop-filter__dropdown-wrap {
+        position: static;
+    }
+
     .shop-filter__panel {
-        right: auto;
         left: 0;
-        width: calc(100vw - 40px);
+        right: 0;
+        width: auto;
+        max-height: min(75vh, 640px);
+        --pop-from: inset(0 0 100% 0 round 18px);
+    }
+}
+/* ── Category switching animation ──
+   Shop and category pages are separate page loads, so this uses
+   cross-page View Transitions (Chrome, Edge, Safari 18.2+; other
+   browsers just load the page normally). Only shop/category pages load
+   this file, so the rest of the site is unaffected. Everything swaps
+   instantly except the product grid, which fades out then rises back
+   in. Also runs on price/sort filter submits. The grid's box is not
+   morphed and its snapshots are pinned to the top at natural size, so
+   grids of different heights don't stretch or jump. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+.woocommerce ul.products,
+.woocommerce-no-products-found {
+    view-transition-name: shop-products;
+}
+
+::view-transition-group(shop-products) {
+    animation: none;
+}
+
+::view-transition-old(shop-products),
+::view-transition-new(shop-products) {
+    width: 100%;
+    height: auto;
+    object-fit: none;
+    object-position: top;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(shop-products) {
+    animation: shopProductsOut 0.25s var(--pop-ease-in) both;
+}
+
+::view-transition-new(shop-products) {
+    animation: shopProductsIn 0.75s var(--pop-ease-out) 0.1s both;
+}
+
+@keyframes shopProductsOut {
+    to { opacity: 0; transform: translateY(8px) scale(0.99); filter: blur(3px); }
+}
+
+@keyframes shopProductsIn {
+    from { opacity: 0; transform: translateY(18px); filter: blur(3px); }
+}
+
+/* Press feedback on the category cards */
+.category-filter-buttons:not(.is-dragging) .category-filter-btn:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 }

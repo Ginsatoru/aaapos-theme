@@ -24,22 +24,7 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.1);
   border: 1px solid var(--color-border-light);
   min-width: 240px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.8) translateY(-24px);
-  transform-origin: top right;
-  transition: opacity 0.25s ease,
-              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-              visibility 0.45s;
   z-index: var(--z-dropdown);
-}
-
-.header-account-wrapper.is-open .account-dropdown {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: scale(1) translateY(0);
 }
 
 .account-dropdown-header {
@@ -96,20 +81,7 @@
 
 .account-dropdown-menu li {
   margin: 0;
-  opacity: 0;
-  transition: opacity 0.25s ease;
 }
-
-.header-account-wrapper.is-open .account-dropdown-menu li {
-  opacity: 1;
-}
-
-.account-dropdown-menu li:nth-child(1) { transition-delay: 0.08s; }
-.account-dropdown-menu li:nth-child(2) { transition-delay: 0.12s; }
-.account-dropdown-menu li:nth-child(3) { transition-delay: 0.16s; }
-.account-dropdown-menu li:nth-child(4) { transition-delay: 0.2s; }
-.account-dropdown-menu li:nth-child(5) { transition-delay: 0.24s; }
-.account-dropdown-menu li:nth-child(6) { transition-delay: 0.24s; }
 
 .account-dropdown-menu a {
   display: flex;
@@ -161,22 +133,7 @@
   border: 1px solid var(--color-border-light);
   width: 360px;
   max-width: 90vw;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.8) translateY(-24px);
-  transform-origin: top right;
-  transition: opacity 0.25s ease,
-              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-              visibility 0.45s;
   z-index: var(--z-dropdown);
-}
-
-.header-cart-wrapper.is-open .cart-dropdown {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: scale(1) translateY(0);
 }
 
 .cart-dropdown-header {
@@ -208,6 +165,7 @@
   padding: 12px;
   max-height: 320px;
   overflow-y: auto;
+  overflow-x: hidden; /* no sideways scrollbar while a removed item slides off */
 }
 
 .cart-dropdown-item {
@@ -216,21 +174,8 @@
   padding: 12px;
   border-radius: 6px;
   margin-bottom: 8px;
-  opacity: 0;
-  transform: translateX(-16px);
-  transition: background 0.2s ease, opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background 0.2s ease;
 }
-
-.header-cart-wrapper.is-open .cart-dropdown-item {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.cart-dropdown-item:nth-child(1) { transition-delay: 0.08s; }
-.cart-dropdown-item:nth-child(2) { transition-delay: 0.12s; }
-.cart-dropdown-item:nth-child(3) { transition-delay: 0.16s; }
-.cart-dropdown-item:nth-child(4) { transition-delay: 0.2s; }
-.cart-dropdown-item:nth-child(5) { transition-delay: 0.24s; }
 
 .cart-dropdown-item:last-child {
   margin-bottom: 0;
@@ -450,6 +395,27 @@
   background: var(--color-gray-500);
 }
 
+/* Cart dropdown: all text black (header, count, item name, quantity,
+   price, subtotal, View Cart). The Checkout button keeps its white text. */
+.cart-dropdown,
+.cart-dropdown-header h3,
+.cart-dropdown .cart-item-count,
+.cart-dropdown .cart-item-name,
+.cart-dropdown .cart-item-name:hover,
+.cart-dropdown .cart-item-meta,
+.cart-dropdown .cart-item-quantity,
+.cart-dropdown .cart-item-price,
+.cart-dropdown .cart-item-price .amount,
+.cart-dropdown-empty,
+.cart-dropdown-empty p,
+.cart-subtotal span,
+.cart-subtotal strong,
+.cart-subtotal .amount,
+.cart-dropdown-actions .btn-secondary,
+.cart-dropdown-actions .btn-secondary:hover {
+  color: #000000 !important;
+}
+
 /* ==========================================================================
    NAVIGATION DROPDOWN MENUS (DESKTOP ONLY - see @media block below)
    ========================================================================== */
@@ -492,14 +458,6 @@
   min-width: 220px;
   padding: 12px;
   margin-top: 8px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateX(-50%) scale(0.8) translateY(-24px);
-  transform-origin: top center;
-  transition: opacity 0.25s ease,
-              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-              visibility 0.45s;
   z-index: var(--z-dropdown);
   list-style: none;
 }
@@ -531,43 +489,13 @@
   grid-template-columns: repeat(var(--sub-menu-columns, 3), minmax(200px, max-content));
   grid-auto-flow: row dense;
   gap: 10px;
-  transform: translateX(-50%) scale(0.8) translateY(-24px);
-  transform-origin: top center;
-}
-
-.nav-menu li.is-open > .sub-menu,
-.nav-menu li:focus-within > .sub-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(-50%) scale(1) translateY(0);
-}
-
-.nav-menu > li.is-open > .sub-menu,
-.nav-menu > li:focus-within > .sub-menu {
-  transform: translateX(-50%) scale(1) translateY(0);
 }
 
 .nav-menu .sub-menu li {
   margin: 0;
   height: auto;
   display: block;
-  opacity: 0;
-  transform: translateX(-16px);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
-.nav-menu li.is-open > .sub-menu li,
-.nav-menu li:focus-within > .sub-menu li {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.nav-menu .sub-menu li:nth-child(1) { transition-delay: 0.08s; }
-.nav-menu .sub-menu li:nth-child(2) { transition-delay: 0.12s; }
-.nav-menu .sub-menu li:nth-child(3) { transition-delay: 0.16s; }
-.nav-menu .sub-menu li:nth-child(4) { transition-delay: 0.2s; }
-.nav-menu .sub-menu li:nth-child(5) { transition-delay: 0.24s; }
 
 .nav-menu .sub-menu a {
   display: block;
@@ -788,12 +716,6 @@
     width: 100%;
     max-width: 100%;
     border-radius: 16px 16px 0 0;
-    transform: translateY(100%);
-  }
-
-  .header-account-wrapper.is-open .account-dropdown,
-  .header-cart-wrapper.is-open .cart-dropdown {
-    transform: translateY(0);
   }
 
   .account-dropdown-header,

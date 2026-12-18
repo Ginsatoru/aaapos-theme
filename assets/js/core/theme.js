@@ -558,6 +558,7 @@ class MacedonRangesTheme {
                 if (current > min) {
                     input.value = current - 1;
                     input.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (window.aaaposPop) aaaposPop.numberIn(input, -1);
                 }
             });
             
@@ -567,6 +568,7 @@ class MacedonRangesTheme {
                 if (current < max) {
                     input.value = current + 1;
                     input.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (window.aaaposPop) aaaposPop.numberIn(input, 1);
                 }
             });
         });

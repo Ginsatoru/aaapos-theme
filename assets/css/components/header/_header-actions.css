@@ -535,11 +535,11 @@ button.search-submit,
 .header-search-bar .search-field {
   width: 100%;
   padding: 8px 45px 8px 16px;
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent; /* kept 1px so the transparent hero header can still show its white border */
   border-radius: var(--border-radius-full);
   font-size: 0.9rem;
   transition: all 0.3s ease;
-  background: var(--color-bg-secondary);
+  background: #F3F5FA;
   color: var(--color-text);
 }
 
@@ -558,8 +558,8 @@ button.search-submit,
 .header-search-bar .search-field:focus-visible {
   outline: none;
   box-shadow: none;
-  border-color: var(--color-border);
-  background: var(--color-bg-secondary);
+  border-color: transparent;
+  background: #E7EAF3;
 }
 
 .header-search-bar .search-field::placeholder {
@@ -777,4 +777,4 @@ body.woocommerce-account .search-form .search-submit {
   right: 8px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-}
+}

@@ -445,19 +445,37 @@ body:not(.has-transparent-hero) .hero-section.hero-classic-mode {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  /* Slide switch uses the theme's ui-pop feel: the outgoing slide
+     softens and fades quickly, the new one scales up and unblurs on the
+     long soft ease */
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.94);
-  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
-              visibility 0.9s;
+  transform: scale(0.96);
+  filter: blur(6px);
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              filter 0.5s ease,
+              visibility 0s linear 0.6s;
 }
 
 .hero-classic-mode .hero-product-side .product-slide.active {
   opacity: 1;
   visibility: visible;
   transform: scale(1);
+  filter: none;
   z-index: 2;
+  transition: opacity 0.6s ease-out 0.1s,
+              transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
+              filter 0.6s ease-out 0.1s,
+              visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-classic-mode .hero-product-side .product-slide,
+  .hero-classic-mode .hero-product-side .product-slide.active {
+    filter: none;
+    transition: none;
+  }
 }
 
 .hero-classic-mode .hero-product-side .product-slide-link {
@@ -920,4 +938,4 @@ body:not(.has-transparent-hero) .hero-section.hero-classic-mode {
     transition: opacity 0.3s ease-out !important;
     transform: none !important;
   }
-}
+}

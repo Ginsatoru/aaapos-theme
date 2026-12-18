@@ -1530,3 +1530,58 @@
 .auth-password-rules li.failed .rule-icon-default { opacity: 0; }
 .auth-password-rules li.failed .rule-icon-pass    { opacity: 0; }
 .auth-password-rules li.failed .rule-icon-fail    { opacity: 1; }
+/* ============================================
+   SHARED UI-POP FEEL (same as the dropdowns and search modal)
+   Overrides the bouncy open animations above with the theme's long
+   soft ease: the modal scales up a touch and unblurs, its parts fade
+   and settle without overshooting.
+   ============================================ */
+.auth-modal {
+  filter: blur(4px);
+  transform: translate(-50%, -50%) scale(0.96);
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              filter 0.25s ease, visibility 0s linear 0.3s;
+}
+
+.auth-modal.active {
+  filter: none;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity 0.3s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.3s ease-out, visibility 0s;
+}
+
+.auth-modal.first-open .auth-modal-left,
+.auth-modal.first-open .auth-modal-right,
+.auth-modal.first-open .auth-modal-close,
+.auth-modal.first-open .auth-modal-header,
+.auth-tab-content {
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  animation-duration: 0.8s !important;
+}
+
+@keyframes slideInLeft {
+  from { filter: blur(3px); }
+  to { transform: translateX(0); opacity: 1; filter: none; }
+}
+
+@keyframes slideInRight {
+  from { filter: blur(3px); }
+  to { transform: translateX(0); opacity: 1; filter: none; }
+}
+
+@keyframes rotateIn {
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes fadeInDown {
+  from { filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal,
+  .auth-modal.active {
+    filter: none;
+    transition: none;
+  }
+}

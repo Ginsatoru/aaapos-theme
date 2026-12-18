@@ -186,7 +186,8 @@
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
                 opacity: 0;
                 transform: translateY(-10px);
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                filter: blur(3px);
+                transition: opacity 0.3s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease-out;
             ">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -212,6 +213,7 @@
         requestAnimationFrame(() => {
             $error.css({
                 opacity: '1',
+                filter: 'none',
                 transform: 'translateY(0)'
             });
         });
@@ -673,6 +675,73 @@
             // Add active class to selected
             $selected.closest('li').addClass('active');
         });
+
+        // Payment method switch: smooth open/close with the theme's ease
+        // (same as the dropdowns) instead of WooCommerce's slide, which
+        // stutters here because the box padding is !important.
+        // WooCommerce still decides which box shows. Before its handler
+        // runs (capture phase) we snapshot each method card's height and
+        // switch jQuery animations off so its slide applies instantly;
+        // then, before the next paint, each card glides from its old
+        // height to the new one, the new description fades/unblurs in and
+        // the old one fades out as its card closes.
+        document.addEventListener('click', function(e) {
+            const input = e.target.closest && e.target.closest('input[name="payment_method"]');
+            if (!input || !Element.prototype.animate) return;
+
+            const items = Array.prototype.slice.call(document.querySelectorAll('.wc_payment_methods li.wc_payment_method'));
+            const before = items.map(function(li) { return li.getBoundingClientRect().height; });
+            const wasOpen = items.map(function(li) {
+                const box = li.querySelector('div.payment_box');
+                return !!(box && box.offsetHeight);
+            });
+
+            const fxWasOff = $.fx.off;
+            $.fx.off = true;
+
+            requestAnimationFrame(function() {
+                $.fx.off = fxWasOff;
+
+                items.forEach(function(li, i) {
+                    const after = li.getBoundingClientRect().height;
+                    if (Math.abs(after - before[i]) < 1) return;
+
+                    const box = li.querySelector('div.payment_box');
+                    const opening = after > before[i];
+
+                    li.style.overflow = 'hidden';
+                    li.animate(
+                        [{ height: before[i] + 'px' }, { height: after + 'px' }],
+                        opening
+                            ? { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+                            : { duration: 380, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+                    ).onfinish = function() { li.style.overflow = ''; };
+
+                    if (!box) return;
+
+                    if (opening) {
+                        box.animate(
+                            [
+                                { opacity: 0, filter: 'blur(2px)', transform: 'translateY(-6px)' },
+                                { opacity: 1, filter: 'blur(0px)', transform: 'none' }
+                            ],
+                            { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+                        );
+                    } else if (wasOpen[i]) {
+                        // Keep the old description visible while its card closes
+                        box.style.display = 'block';
+                        box.animate(
+                            [{ opacity: 1 }, { opacity: 0, filter: 'blur(2px)' }],
+                            { duration: 250, easing: 'ease-out', fill: 'forwards' }
+                        );
+                        setTimeout(function() {
+                            box.style.display = 'none';
+                            box.getAnimations().forEach(function(a) { a.cancel(); });
+                        }, 380);
+                    }
+                });
+            });
+        }, true);
 
         // Scroll to errors
         $(document.body).on('checkout_error', function() {

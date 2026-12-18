@@ -113,23 +113,26 @@ class MRAnimations {
         Array.from(root.childNodes).forEach(child => {
             if (child.nodeType === Node.TEXT_NODE) {
                 if (!child.textContent.trim()) return;
+                // In a flex/grid parent every word span would become its own
+                // flex item (space-between then spreads them apart), so keep
+                // the words together in one inline group there.
                 const frag = document.createDocumentFragment();
-                let spaced = false;
+                const box = isFlex ? document.createElement('span') : frag;
+                if (isFlex) { box.className = 'w-group'; frag.appendChild(box); }
                 child.textContent.split(/(\s+)/).forEach(part => {
                     if (!part) return;
                     if (/^\s+$/.test(part)) {
-                        frag.appendChild(document.createTextNode(part));
-                        spaced = true;
+                        box.appendChild(document.createTextNode(part));
                         return;
                     }
                     const wrap = document.createElement('span');
                     const word = document.createElement('span');
-                    wrap.className = 'w-word-wrap' + (isFlex && spaced ? ' w-sp' : '');
+                    wrap.className = 'w-word-wrap';
                     word.className = 'w-word';
                     word.style.transitionDelay = (index++ * step) + 's';
                     word.textContent = part;
                     wrap.appendChild(word);
-                    frag.appendChild(wrap);
+                    box.appendChild(wrap);
                 });
                 child.replaceWith(frag);
             } else if (child.nodeType === Node.ELEMENT_NODE && !child.matches(skip)) {

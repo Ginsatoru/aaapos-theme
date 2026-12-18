@@ -261,8 +261,11 @@ wp_enqueue_script(
 // Header Search Collapse (shrinks the navbar search bar to an icon when space is tight)
 wp_enqueue_script('aaapos-header-search-collapse', get_template_directory_uri() . '/assets/js/header/header-search-collapse.js', array(), AAAPOS_VERSION, true);
 
+// Shared open/close animation helper (pairs with assets/css/components/ui-pop.css)
+wp_enqueue_script('aaapos-ui-pop', get_template_directory_uri() . '/assets/js/core/ui-pop.js', array(), AAAPOS_VERSION, true);
+
 // Header Search Modal
-wp_enqueue_script('aaapos-search-modal', get_template_directory_uri() . '/assets/js/header/search-modal.js', array(), AAAPOS_VERSION, true);
+wp_enqueue_script('aaapos-search-modal', get_template_directory_uri() . '/assets/js/header/search-modal.js', array('aaapos-ui-pop'), AAAPOS_VERSION, true);
 
     // Main theme stylesheet (for theme metadata)
     wp_enqueue_style("mr-style", get_stylesheet_uri(), [], MR_THEME_VERSION);
@@ -504,6 +507,15 @@ if (is_front_page() || is_page_template("page-templates/homepage.php")) {
                     "mr-quantity-selector",
                     MR_THEME_URI . "/assets/js/woocommerce/quantity-selector.js",
                     ["jquery"],
+                    MR_THEME_VERSION,
+                    true,
+                );
+
+                // Product tabs: sliding pill + smooth panel height
+                wp_enqueue_script(
+                    "aaapos-product-tabs",
+                    MR_THEME_URI . "/assets/js/woocommerce/product-tabs.js",
+                    [],
                     MR_THEME_VERSION,
                     true,
                 );

@@ -301,15 +301,20 @@ class CartManager {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
+      // Fade the removed row out (theme ease) before the page reloads
+      if (row && row.animate) {
+        await row.animate(
+          [{ opacity: 0.5 }, { opacity: 0, transform: 'translateX(16px)', filter: 'blur(3px)' }],
+          { duration: 350, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        ).finished.catch(() => {});
+      }
+
       // Check how many items are left in the cart
       const remainingRows = document.querySelectorAll('.woocommerce-cart-form__cart-item').length;
       
       // If this is the last item, reload to show empty cart properly
       if (remainingRows <= 1) {
-        this.showMessage("Item removed from cart.", "info");
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
+        window.location.reload();
         return;
       }
 
@@ -420,13 +425,46 @@ class CartManager {
       return;
     }
 
-    // Show loading state
-    button.classList.add("loading");
     const listItem = button.closest(".cart-dropdown-item");
-    if (listItem) {
-      listItem.style.opacity = "0.5";
-      listItem.style.pointerEvents = "none";
-    }
+    if (listItem) listItem.style.pointerEvents = "none";
+
+    // Keep the cart dropdown open while (and after) the item is removed:
+    // the removed button losing focus or the list getting shorter under
+    // the mouse would otherwise close it (see header-dropdowns.js)
+    const cartWrapper = button.closest(".header-cart-wrapper");
+    if (cartWrapper) cartWrapper.dataset.keepOpen = "1";
+
+    // Remove instantly: the item slides off and its gap closes straight
+    // away while the request runs in the background. If the request
+    // fails, the item comes back (see the catch below).
+    const slideAnims = [];
+    let removeFailed = false;
+    const slideDone = (async () => {
+      if (!listItem || !listItem.animate) return;
+      const slide = listItem.animate(
+        [
+          { opacity: 1, transform: "none", filter: "blur(0px)" },
+          { opacity: 0, transform: "translateX(110%)", filter: "blur(3px)" }
+        ],
+        { duration: 380, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+      );
+      slideAnims.push(slide);
+      await slide.finished;
+      if (removeFailed) return;
+
+      const h = listItem.offsetHeight;
+      const cs = getComputedStyle(listItem);
+      listItem.style.overflow = "hidden";
+      const collapse = listItem.animate(
+        [
+          { height: h + "px", marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom },
+          { height: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }
+        ],
+        { duration: 350, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+      );
+      slideAnims.push(collapse);
+      await collapse.finished;
+    })().catch(() => {});
 
     try {
       const formData = new FormData();
@@ -453,32 +491,26 @@ class CartManager {
       const data = await response.json();
 
       if (data.success) {
+        // Let the slide-off (already running) finish before refreshing
+        await slideDone;
+
+        if (listItem) listItem.remove();
+
         // Update fragments if provided
         if (data.data.fragments) {
           this.updateFragments(data.data.fragments);
         }
-        
+
         // Update cart count
         this.updateCartCount(data.data.cart_count);
 
-        // Remove the item from dropdown with animation (slide to the RIGHT)
-        if (listItem) {
-          listItem.style.transition = "all 0.3s ease";
-          listItem.style.transform = "translateX(5%)";
-          listItem.style.opacity = "0";
-
-          setTimeout(() => {
-            listItem.remove();
-
-            // If cart is empty, update dropdown
-            if (data.data.cart_count === 0) {
-              const itemsList = document.querySelector(".cart-dropdown-items");
-              if (itemsList) {
-                itemsList.innerHTML =
-                  '<li class="cart-dropdown-empty"><p>Your cart is empty.</p></li>';
-              }
-            }
-          }, 300);
+        // If cart is empty, update dropdown
+        if (data.data.cart_count === 0) {
+          const itemsList = document.querySelector(".cart-dropdown-items");
+          if (itemsList && !itemsList.querySelector(".cart-dropdown-empty")) {
+            itemsList.innerHTML =
+              '<li class="cart-dropdown-empty"><p>Your cart is empty.</p></li>';
+          }
         }
 
         // Update subtotal
@@ -494,8 +526,6 @@ class CartManager {
           itemCountEl.textContent = `${count} ${count === 1 ? "item" : "items"}`;
         }
 
-        this.showMessage("Item removed from cart.", "info");
-
         // Trigger WooCommerce event for compatibility
         if (typeof jQuery !== "undefined") {
           jQuery(document.body).trigger("removed_from_cart", [
@@ -510,9 +540,11 @@ class CartManager {
       console.error("Remove from cart error:", error);
       this.showMessage("Failed to remove item. Please try again.", "error");
 
-      // Restore item state
+      // Bring the item back
+      removeFailed = true;
+      slideAnims.forEach((a) => a.cancel());
       if (listItem) {
-        listItem.style.opacity = "1";
+        listItem.style.overflow = "";
         listItem.style.pointerEvents = "";
       }
     } finally {
@@ -557,6 +589,7 @@ class CartManager {
           const subtotalCell = row.querySelector('.product-subtotal');
           if (subtotalCell) {
             subtotalCell.innerHTML = data.data.line_subtotal;
+            if (window.aaaposPop) aaaposPop.enter([subtotalCell], 0);
           }
         }
 
@@ -565,6 +598,8 @@ class CartManager {
           const cartTotals = document.querySelector('.cart_totals');
           if (cartTotals) {
             cartTotals.outerHTML = data.data.cart_totals_html;
+            // New totals fade in and unblur (shared ui-pop animation)
+            if (window.aaaposPop) aaaposPop.enter(document.querySelectorAll('.cart_totals .amount'), 0);
           }
         }
 
@@ -618,10 +653,14 @@ class CartManager {
         
         // Special handling for cart dropdown items
         if (selector === '.cart-dropdown-items') {
-          // Create temporary container
+          // Create temporary container. The fragment now comes with its
+          // own <ul> wrapper; take the items out of it if so
           const temp = document.createElement('ul');
-          temp.className = 'cart-dropdown-items';
-          temp.innerHTML = fragmentHTML;
+          temp.className = 'cart-dropdown-items ui-pop-items';
+          const parsed = document.createElement('div');
+          parsed.innerHTML = fragmentHTML;
+          const wrapped = parsed.firstElementChild && parsed.firstElementChild.matches('ul.cart-dropdown-items');
+          temp.innerHTML = wrapped ? parsed.firstElementChild.innerHTML : fragmentHTML;
           
           // Replace the entire element instead of just innerHTML
           element.parentNode.replaceChild(temp, element);

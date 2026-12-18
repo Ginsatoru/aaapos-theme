@@ -264,4 +264,13 @@
         });
     });
 
-})(jQuery);
+
+    // When a variation is picked, its price / stock / description fade in
+    // and unblur (shared ui-pop animation) instead of just appearing
+    $(document).on('show_variation', 'form.variations_form', function() {
+        if (!window.aaaposPop) return;
+        const box = $(this).find('.single_variation')[0];
+        if (box) aaaposPop.enter(box.children, 0);
+    });
+
+})(jQuery);

@@ -6,6 +6,7 @@
 @import 'core/base.css';
 @import 'core/layout.css';
 @import 'components/header/header-main.css';
+@import 'components/ui-pop.css';
 @import 'components/hero-modern.css';
 @import 'components/hero-classic.css';
 @import 'components/cards.css';
@@ -314,4 +315,4 @@ p {
   background-color: var(--color-white) !important;
   background: var(--color-white) !important;
   color: var(--color-text) !important;
-}
+}

@@ -176,12 +176,18 @@
   position: absolute !important;
   inset: 0 !important;
   opacity: 0 !important;
-  transition: opacity 0.5s ease !important;
+  /* Image switch: crossfade with a slight scale and unblur (ui-pop feel) */
+  transform: scale(1.03);
+  filter: blur(4px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.6s ease-out !important;
 }
 
 .woocommerce ul.products li.product .wbr-card__slide.is-active,
 .woocommerce-page ul.products li.product .wbr-card__slide.is-active {
   opacity: 1 !important;
+  transform: none;
+  filter: none;
 }
 
 .woocommerce ul.products li.product .wbr-card__slide img,
@@ -472,4 +478,4 @@
     width: 12px !important;
     height: 12px !important;
   }
-}
+}

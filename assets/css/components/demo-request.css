@@ -46,14 +46,18 @@
   color: #000000;
   text-align: left;
   font-family: inherit;
+  /* Opens like the other modals (ui-pop feel): scale up, unblur */
   opacity: 0;
-  transform: scale(0.95);
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: scale(0.96);
+  filter: blur(4px);
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease;
 }
 
 .demo-modal-overlay.active .demo-modal {
   opacity: 1;
   transform: scale(1);
+  filter: none;
+  transition: opacity 0.3s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease-out;
 }
 
 .demo-modal.demo-modal--no-image {
@@ -713,4 +717,4 @@
     opacity: 1;
     transform: none;
   }
-}
+}

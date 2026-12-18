@@ -30,12 +30,16 @@
     max-width: 450px;
     width: 90%;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    transform: scale(0.9);
-    transition: transform 0.3s ease;
+    /* Opens like the other modals (ui-pop feel): scale up, unblur */
+    transform: scale(0.96);
+    filter: blur(4px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease;
 }
 
 .cart-confirm-overlay.active .cart-confirm-modal {
     transform: scale(1);
+    filter: none;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease-out;
 }
 
 .cart-confirm-header {
@@ -138,4 +142,4 @@
         width: 100%;
         border-radius: 6px;
     }
-}
+}

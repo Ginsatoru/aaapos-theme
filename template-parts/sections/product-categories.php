@@ -150,7 +150,7 @@ $categories_style = get_theme_mod('categories_style', 'slider');
         <!-- Categories Slider -->
         <div class="categories-slider-wrap">
             <div class="categories-slider">
-                <div class="categories-track" data-animate="zoom-in" data-animate-delay="200">
+                <div class="categories-track" data-animate="stagger" data-animate-delay="200">
                     <?php 
                     foreach ($categories as $category) : 
                         // Get category thumbnail (falls back to WooCommerce placeholder)
@@ -195,11 +195,45 @@ $categories_style = get_theme_mod('categories_style', 'slider');
             nextBtn.disabled = slider.scrollLeft >= maxScroll - 4;
         }
 
+        // Same slide as before, but driven by JS with a long soft ease
+        // (the theme's ease) instead of the browser's quick smooth scroll,
+        // with snapping paused while it moves so it doesn't stutter
+        var anim = null;
+
         function scrollByPage(direction) {
-            slider.scrollBy({
-                left: direction * slider.clientWidth,
-                behavior: 'smooth'
-            });
+            var width = slider.clientWidth;
+            var max = slider.scrollWidth - width;
+            var from = slider.scrollLeft;
+            var base = anim ? anim.to : from;
+            // Move by whole cards (card + gap) so it lands exactly where
+            // snapping would put it, with no little jump at the end
+            var cards = slider.firstElementChild ? slider.firstElementChild.children : [];
+            var step = width;
+            if (cards.length > 1) {
+                var pitch = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+                if (pitch > 0) step = Math.max(1, Math.round((width + 1) / pitch)) * pitch;
+            }
+            var to = Math.max(0, Math.min(max, base + direction * step));
+            if (to === from) return;
+
+            if (anim) cancelAnimationFrame(anim.raf);
+            slider.style.scrollSnapType = 'none';
+            slider.style.scrollBehavior = 'auto';
+
+            var start = performance.now(), dur = 750;
+            anim = { to: to };
+            (function step(now) {
+                var t = Math.min((now - start) / dur, 1);
+                var eased = 1 - Math.pow(1 - t, 4);
+                slider.scrollLeft = from + (to - from) * eased;
+                if (t < 1) {
+                    anim.raf = requestAnimationFrame(step);
+                } else {
+                    anim = null;
+                    slider.style.scrollSnapType = '';
+                    slider.style.scrollBehavior = '';
+                }
+            })(start);
         }
 
         prevBtn.addEventListener('click', function () { scrollByPage(-1); });

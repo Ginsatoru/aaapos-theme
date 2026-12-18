@@ -344,8 +344,9 @@
         $errors.remove();
         if (texts.length) createErrorNotification(texts.join(' '));
       } else if (addedParam || $messages.find('.wc-forward').length) {
+        // Added to cart: no toast any more, the fly-to-cart animation and
+        // the cart badge show it (ui-pop.js). Just drop the inline notice.
         $messages.remove();
-        createNotification(getProductName(null));
       } else if ($messages.length) {
         const text = noticeText($messages.first());
         $messages.remove();
@@ -384,14 +385,10 @@
   // ==========================================================================
 
   /**
-   * Listen for "Add to Cart" events (both shop pages and single product)
+   * "Add to Cart" no longer shows a toast: the fly-to-cart animation and
+   * the cart badge pop (ui-pop.js) show it instead. The toast is still
+   * used for coupons, errors, login and account messages below.
    */
-  $(document.body).on('added_to_cart', function (e, fragments, hash, button) {
-    if (isMyAccountPage()) return;
-    
-    const productName = getProductName($(button));
-    createNotification(productName);
-  });
 
   /**
    * Listen for Coupon Apply Events (Method 1: Cart Update)

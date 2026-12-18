@@ -51,23 +51,23 @@
         }
 
         function open() {
-            if (!modal.hidden) return;
+            if (aaaposPop.isOpen(modal)) return;
             lastFocus = document.activeElement;
             renderRecent();
-            modal.hidden = false;
             document.documentElement.classList.add('ssm-open');
-            requestAnimationFrame(function () {
-                modal.classList.add('is-open');
+            // Focus once the panel is visible (hidden panels can't take focus)
+            aaaposPop.open(modal, function () {
                 input.focus();
                 input.select();
             });
         }
 
         function close() {
-            modal.classList.remove('is-open');
-            document.documentElement.classList.remove('ssm-open');
-            setTimeout(function () { modal.hidden = true; }, 200);
+            // Return focus BEFORE closing: the header search input reopens
+            // the modal on focus, so focusing it after close reopened it.
             if (lastFocus) lastFocus.focus();
+            aaaposPop.close(modal);
+            document.documentElement.classList.remove('ssm-open');
         }
 
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,7 +126,7 @@
                 open();
                 return;
             }
-            if (modal.hidden) return;
+            if (!aaaposPop.isOpen(modal)) return;
 
             if (e.target.closest('[data-search-close]')) return close();
 
@@ -148,15 +148,15 @@
         });
 
         document.addEventListener('focusin', function (e) {
-            if (modal.hidden && e.target.matches('[data-search-open] input[readonly]')) open();
+            if (!aaaposPop.isOpen(modal) && e.target.matches('[data-search-open] input[readonly]')) open();
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.hidden) {
+            if (e.key === 'Escape' && aaaposPop.isOpen(modal)) {
                 close();
             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                if (modal.hidden) open(); else close();
+                if (!aaaposPop.isOpen(modal)) open(); else close();
             }
         });
 

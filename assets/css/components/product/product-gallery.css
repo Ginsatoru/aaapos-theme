@@ -240,3 +240,31 @@
         width: calc(50% - 3px) !important;
     }
 }
+
+/* ============================================
+   GALLERY SWITCH ANIMATION
+   Slides with the theme's long soft ease (same as the dropdowns) and the
+   image coming in unblurs while the one leaving softens. Speed is set to
+   700ms in inc/woocommerce/woocommerce.php.
+   ============================================ */
+.woocommerce-product-gallery .flex-viewport .woocommerce-product-gallery__wrapper {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.woocommerce-product-gallery .flex-viewport .woocommerce-product-gallery__image {
+  transition: filter 0.5s ease-out, opacity 0.5s ease-out;
+}
+
+.woocommerce-product-gallery .flex-viewport .woocommerce-product-gallery__image:not(.flex-active-slide) {
+  filter: blur(3px);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woocommerce-product-gallery .flex-viewport .woocommerce-product-gallery__image {
+    transition: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+

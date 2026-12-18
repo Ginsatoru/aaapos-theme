@@ -385,13 +385,21 @@
     padding: 16px 20px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
     z-index: 9999;
-    transform: translate3d(400px, 0, 0);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     max-width: 400px;
+    /* Opens like the dropdowns (ui-pop.css): fade, small drop, unblur */
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    filter: blur(3px);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                filter 0.25s ease;
 }
 
-.cart-message.visible {
-    transform: translate3d(0, 0, 0);
+.cart-message.visible,
+.cart-message.cart-message--visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: opacity 0.3s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease-out;
 }
 
 .cart-message--success {
@@ -459,21 +467,26 @@
     border-radius: 50%;
     cursor: pointer;
     z-index: 9998;
+    /* Pops in and out like the dropdowns (ui-pop feel), no hover lift */
     opacity: 0;
-    transform: translate3d(0, 20px, 0);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(12px) scale(0.9);
+    filter: blur(3px);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                filter 0.25s ease, visibility 0s linear 0.3s, background 0.2s ease;
     pointer-events: none;
 }
 
 .back-to-top.visible {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
+    filter: none;
     pointer-events: auto;
+    transition: opacity 0.3s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.3s ease-out, visibility 0s, background 0.2s ease;
 }
 
 .back-to-top:hover {
     background: var(--color-primary-dark, #0284c7);
-    transform: translate3d(0, -4px, 0);
 }
 
 /* ============================================
@@ -517,39 +530,52 @@
    WORK-STYLE ANIMATIONS (match Work.jsx)
    slide-up, drop, card-pop and word-slice headings
    ============================================ */
+/* All scroll-in animations use the theme's ui-pop feel (same as the
+   dropdowns): a soft fade, small move and unblur on a long ease-out.
+   Names are kept so every existing data-animate value still works. */
 @keyframes wSlideUp {
-    from { opacity: 0; transform: translateY(22px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); filter: blur(3px); }
+    to { opacity: 1; transform: translateY(0); filter: none; }
 }
 
 @keyframes wDrop {
-    from { opacity: 0; transform: translateY(-18px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(-16px); filter: blur(3px); }
+    to { opacity: 1; transform: translateY(0); filter: none; }
 }
 
 @keyframes wPop {
-    from { opacity: 0; transform: scale(0.94); }
-    to { opacity: 1; transform: scale(1); }
+    from { opacity: 0; transform: scale(0.96); filter: blur(3px); }
+    to { opacity: 1; transform: scale(1); filter: none; }
 }
 
 @keyframes wPopLeft {
-    from { opacity: 0; transform: scale(0.94) translateX(14px); }
-    to { opacity: 1; transform: scale(1) translateX(0); }
+    from { opacity: 0; transform: translateX(16px); filter: blur(3px); }
+    to { opacity: 1; transform: translateX(0); filter: none; }
 }
 
 @keyframes wPopRight {
-    from { opacity: 0; transform: scale(0.94) translateX(-14px); }
-    to { opacity: 1; transform: scale(1) translateX(0); }
+    from { opacity: 0; transform: translateX(-16px); filter: blur(3px); }
+    to { opacity: 1; transform: translateX(0); filter: none; }
 }
 
 @keyframes wFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; filter: blur(3px); }
+    to { opacity: 1; filter: none; }
 }
 
 [data-animate].animated {
-    animation-duration: 0.6s;
-    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-duration: 0.9s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* "stagger": the container itself stays put and its children fade in
+   one by one (animation lives in ui-pop.css, see .ui-enter) */
+[data-animate="stagger"]:not(.animated) {
+    opacity: 1;
+}
+
+[data-animate="stagger"]:not(.animated) > * {
+    opacity: 0;
 }
 
 [data-animate="fade"].animated { animation-name: wFade !important; }
@@ -557,17 +583,7 @@
 [data-animate="slide-up"].animated { animation-name: wSlideUp !important; }
 
 [data-animate="fade-down"].animated,
-[data-animate="slide-down"].animated {
-    animation-name: wDrop !important;
-    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-[data-animate="zoom-in"].animated,
-[data-animate="zoom-out"].animated,
-[data-animate="fade-left"].animated,
-[data-animate="fade-right"].animated {
-    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+[data-animate="slide-down"].animated { animation-name: wDrop !important; }
 
 [data-animate="zoom-in"].animated,
 [data-animate="zoom-out"].animated { animation-name: wPop !important; }
@@ -581,18 +597,24 @@
     to { transform: translateY(0); clip-path: inset(0 0 0 0); }
 }
 
+/* Header and top bar on load use the same fade-up + unblur as the
+   dropdowns (ui-pop.css) instead of the old slide-up from a mask */
+@keyframes wHeaderPop {
+    from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+
 .top-bar [data-animate].animated,
 .site-header [data-animate].animated {
     opacity: 1;
-    animation-name: wRise !important;
-    animation-duration: 0.7s !important;
-    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1) !important;
+    animation-name: wHeaderPop !important;
+    animation-duration: 0.8s !important;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 /* Word-slice headings (animations.js splits the words) */
 .w-word-wrap {
     display: inline-block;
-    overflow: hidden;
     vertical-align: bottom;
 }
 
@@ -602,11 +624,14 @@
     margin-left: 0.28em;
 }
 
+/* Split headings (header and page headings): each word fades up and
+   unblurs, same feel as the dropdowns */
 .w-word {
     display: inline-block;
-    transform: translateY(110%);
+    transform: translateY(8px);
     opacity: 0;
-    transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.15s ease;
+    filter: blur(2px);
+    transition: opacity 0.4s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease-out;
 }
 
 .w-split[data-animate]:not(.animated) {
@@ -618,20 +643,22 @@
 }
 
 .w-split.animated .w-word {
-    transform: translateY(0);
+    transform: none;
     opacity: 1;
+    filter: none;
 }
 
-/* Header atoms (icons, logo, search box, buttons) rise from their own bottom edge */
+/* Header atoms (icons, logo, search box, buttons): same fade-up + unblur */
 .w-split .w-atom {
-    transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1), clip-path 0.7s cubic-bezier(0.77, 0, 0.175, 1),
+    transition: opacity 0.4s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease-out,
                 background-color 0.2s ease, color 0.2s ease;
 }
 
 .w-split:not(.animated) .w-atom,
 .w-split.w-atom:not(.animated) {
-    transform: translateY(110%);
-    clip-path: inset(0 0 110% 0);
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -642,10 +669,13 @@
     }
 
     .w-word,
-    .w-split .w-atom {
+    .w-split .w-atom,
+    .w-split:not(.animated) .w-atom,
+    .w-split.w-atom:not(.animated) {
         transform: none;
         opacity: 1;
+        filter: none;
         clip-path: none;
         transition: none;
     }
-}
+}

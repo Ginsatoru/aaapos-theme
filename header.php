@@ -143,7 +143,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                 </div>
 
                 <!-- Primary Navigation -->
-                <nav id="site-navigation" class="main-navigation" data-animate="fade-up" data-animate-delay="100" role="navigation" aria-label="<?php esc_attr_e('Primary Navigation', 'aaapos'); ?>">
+                <nav id="site-navigation" class="main-navigation ui-drawer" data-animate="fade-up" data-animate-delay="100" role="navigation" aria-label="<?php esc_attr_e('Primary Navigation', 'aaapos'); ?>">
                     
                     <?php if (get_theme_mod('show_search_bar', true)): ?>
                     <div class="mobile-search-wrapper">
@@ -178,10 +178,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                 $username = !empty($first_name) ? $first_name : $display_name;
                                 ?>
                                 <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>" class="mobile-account-link">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                        <circle cx="12" cy="7" r="4"/>
-                                    </svg>
+                                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/icons/profile-icon.png'); ?>" alt="" class="account-avatar" width="40" height="40">
                                     <div class="mobile-account-info">
                                         <span class="mobile-account-name"><?php echo esc_html($username); ?></span>
                                         <span class="mobile-account-status"><?php esc_html_e('View Account', 'aaapos'); ?></span>
@@ -363,7 +360,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                     </span>
                                 </a>
                                 
-                                <div class="account-dropdown">
+                                <div class="account-dropdown ui-pop ui-pop--sheet">
                                     <div class="account-dropdown-header">
                                         <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/icons/profile-icon.png'); ?>" alt="" class="account-avatar" width="40" height="40">
                                         <div class="account-dropdown-info">
@@ -371,7 +368,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                             <span class="account-email"><?php echo esc_html($current_user->user_email); ?></span>
                                         </div>
                                     </div>
-                                    <ul class="account-dropdown-menu">
+                                    <ul class="account-dropdown-menu ui-pop-items">
                                         <li>
                                             <a href="<?php echo esc_url(wc_get_account_endpoint_url('dashboard')); ?>">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -488,7 +485,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                 <?php endif; ?>
                             </a>
                             
-                            <div class="cart-dropdown">
+                            <div class="cart-dropdown ui-pop ui-pop--sheet">
                                 <div class="cart-dropdown-header">
                                     <h3><?php esc_html_e('Shopping Cart', 'aaapos'); ?></h3>
                                     <span class="cart-item-count">
@@ -498,7 +495,7 @@ if (get_theme_mod('enable_page_loader', false)) {
                                         ?>
                                     </span>
                                 </div>
-                                <ul class="cart-dropdown-items">
+                                <ul class="cart-dropdown-items ui-pop-items">
                                     <?php if ($cart_count > 0):
                                         $cart_items = WC()->cart->get_cart();
                                         foreach ($cart_items as $cart_item_key => $cart_item):

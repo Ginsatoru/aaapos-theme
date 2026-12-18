@@ -44,6 +44,13 @@
                 
                 // Apply column layout
                 self.setColumns(columns, $productsGrid, $columnToggles);
+
+                // Cards fade up one by one in the new layout (ui-enter in
+                // assets/css/components/ui-pop.css)
+                const grid = $productsGrid[0];
+                grid.classList.remove('ui-enter');
+                void grid.offsetWidth; // restart the animation
+                grid.classList.add('ui-enter');
                 
                 // Save preference
                 localStorage.setItem('shopColumnsView', columns);

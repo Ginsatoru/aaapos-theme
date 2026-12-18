@@ -55,18 +55,47 @@
   border: none !important;
 }
 
+/* Panel switch: fades up and unblurs with the theme's ease (same as the
+   dropdowns); product-tabs.js glides the height between panels */
 @keyframes aaapos-tab-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(10px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Sliding pill behind the active tab (added by product-tabs.js). The
+   active link's own black background is turned off while the pill is
+   there, so the pill appears to slide from tab to tab. */
+.single-product .woocommerce-tabs .tabs.has-pill {
+  position: relative !important;
+}
+
+.single-product .woocommerce-tabs .tabs .tab-pill {
+  position: absolute;
+  z-index: 0;
+  background: #000000;
+  border-radius: 50px;
+  pointer-events: none;
+  transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1), top 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.55s cubic-bezier(0.16, 1, 0.3, 1), height 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.single-product .woocommerce-tabs .tabs.has-pill li a {
+  position: relative;
+  z-index: 1;
+}
+
+.single-product .woocommerce-tabs .tabs.has-pill li.active a {
+  background: transparent !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .single-product .woocommerce-tabs .panel { animation: none; }
+  .single-product .woocommerce-tabs .tabs .tab-pill { transition: none; }
 }
 
 /* === TAB PANELS === */
 .single-product .woocommerce-tabs .panel {
-  animation: aaapos-tab-in 0.35s ease both;
+  animation: aaapos-tab-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   padding: 1.5rem !important;
   padding-bottom: 1rem !important; /* REDUCED: Less padding at bottom */
   background: #f5f5f5 !important;
@@ -169,6 +198,18 @@
     color: #ffffff !important;
   }
 
+  /* With the sliding pill, the grey sits on the item so the pill can
+     pass over it, under the text */
+  .single-product .woocommerce-tabs .tabs.has-pill li {
+    background: #f5f5f5;
+    border-radius: 50px;
+  }
+
+  .single-product .woocommerce-tabs .tabs.has-pill li a,
+  .single-product .woocommerce-tabs .tabs.has-pill li.active a {
+    background: transparent !important;
+  }
+
   .single-product .woocommerce-tabs .panel {
     padding: 1.5rem !important;
   }
@@ -180,4 +221,4 @@
   .single-product .upsells.products ul.products {
     grid-template-columns: 1fr !important;
   }
-}
+}

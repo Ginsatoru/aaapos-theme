@@ -25,7 +25,7 @@
     list-style: none !important;
     margin: 0 0 0.5rem 0 !important;
     padding: 0 !important;
-    animation: slideInDown 0.3s ease-out !important;
+    animation: slideInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important; /* ui-pop feel */
 }
 
 /* ── Strip WooCommerce default ::before icons on <ul> ── */
@@ -152,8 +152,8 @@
 
 /* ── Animation ── */
 @keyframes slideInDown {
-    from { opacity: 0; transform: translateY(-16px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(-10px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateY(0); filter: none; }
 }
 
 /* ── Responsive ── */
@@ -200,4 +200,4 @@
         background: #fff !important;
         box-shadow: none !important;
     }
-}
+}

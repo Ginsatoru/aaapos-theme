@@ -490,10 +490,14 @@ function mr_refresh_cart_fragments($fragments)
     <?php
     $fragments[".cart-subtotal-amount"] = ob_get_clean();
 
-    // Full cart dropdown fragment for complete refresh
-    // Return only the inner HTML, not wrapped in UL
+    // Full cart dropdown fragment for complete refresh.
+    // Wrapped in its own <ul>: WooCommerce swaps a fragment by replacing the
+    // WHOLE matched element, so bare <li>s used to replace the list itself,
+    // after which it could never update again until a page reload.
     ob_start();
+    echo '<ul class="cart-dropdown-items ui-pop-items">';
     mr_render_cart_dropdown_items();
+    echo '</ul>';
     $fragments[".cart-dropdown-items"] = ob_get_clean();
 
     return $fragments;
@@ -704,4 +708,4 @@ function mr_ajax_remove_coupon()
 }
 
 add_action("wp_ajax_remove_coupon_checkout", "mr_ajax_remove_coupon");
-add_action("wp_ajax_nopriv_remove_coupon_checkout", "mr_ajax_remove_coupon");
+add_action("wp_ajax_nopriv_remove_coupon_checkout", "mr_ajax_remove_coupon");

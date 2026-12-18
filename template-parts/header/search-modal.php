@@ -28,7 +28,7 @@ $trend_svg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 ?>
 <div class="site-search-modal" id="site-search-modal" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('Search', 'aaapos'); ?>" data-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" hidden>
     <div class="ssm-backdrop" data-search-close></div>
-    <div class="ssm-panel">
+    <div class="ssm-panel ui-pop">
         <form role="search" method="get" class="ssm-form" action="<?php echo esc_url(home_url('/')); ?>">
             <span class="ssm-form-icon"><?php echo $search_svg; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
             <label for="ssm-input" class="sr-only"><?php esc_html_e('Search for:', 'aaapos'); ?></label>
@@ -78,4 +78,4 @@ $trend_svg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
             </div>
         </div>
     </div>
-</div>
+</div>

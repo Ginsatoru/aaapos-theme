@@ -67,9 +67,18 @@
             closeTimer = setTimeout(close, CLOSE_DELAY);
         }
 
+        // data-keep-open (set by cart.js while an item is removed) holds the
+        // dropdown open through the removal; it clears the next time the
+        // mouse comes back in, after which hover works as normal again
         if (hasHover) {
-            wrapper.addEventListener('mouseenter', scheduleOpen);
-            wrapper.addEventListener('mouseleave', scheduleClose);
+            wrapper.addEventListener('mouseenter', function () {
+                delete wrapper.dataset.keepOpen;
+                scheduleOpen();
+            });
+            wrapper.addEventListener('mouseleave', function () {
+                if (wrapper.dataset.keepOpen) return;
+                scheduleClose();
+            });
         } else if (trigger) {
             // Touch / no-hover fallback: tap to toggle
             trigger.addEventListener('click', function (e) {
@@ -90,6 +99,7 @@
         // Keyboard accessibility
         wrapper.addEventListener('focusin', open);
         wrapper.addEventListener('focusout', function (e) {
+            if (wrapper.dataset.keepOpen) return;
             if (!wrapper.contains(e.relatedTarget)) scheduleClose();
         });
 

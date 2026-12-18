@@ -277,7 +277,7 @@ if (!class_exists('AAAPOS_Nav_Walker')) {
                 $style_attr = ' style="--sub-menu-columns: ' . (int) $columns . ';"';
             }
 
-            $output .= '<ul class="sub-menu"' . $style_attr . '>';
+            $output .= '<ul class="sub-menu ui-pop ui-pop-items"' . $style_attr . '>';
         }
     }
-}
+}

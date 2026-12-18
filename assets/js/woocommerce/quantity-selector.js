@@ -86,6 +86,7 @@
         // Don't exceed max
         if (newVal <= max) {
             $input.val(newVal).trigger('change');
+            if (window.aaaposPop) aaaposPop.numberIn($input[0], 1);
         }
     }
 
@@ -110,6 +111,7 @@
         // Don't go below min
         if (newVal >= min) {
             $input.val(newVal).trigger('change');
+            if (window.aaaposPop) aaaposPop.numberIn($input[0], -1);
         }
     }
 
