@@ -25,6 +25,12 @@ $header_title = get_theme_mod('shop_header_title', 'Shop');
 $header_subtitle = get_theme_mod('shop_header_subtitle', 'Evoke emotion, highlight artisan quality, create a unique experience.');
 
 // Variables consumed by template-parts/shop/toolbar.php
+// Declared global because category pages load this template inside a
+// function (wc_get_template), where plain variables stay local and the
+// toolbar's globals would be empty.
+global $shop_search_url, $current_archive_url, $clear_filters_url,
+    $current_orderby, $current_min_price, $current_max_price,
+    $max_product_price, $has_active_filters, $filter_groups;
 $current_orderby   = ! empty($_GET['orderby']) ? sanitize_text_field($_GET['orderby']) : '';
 $current_min_price = isset($_GET['min_price']) ? (int) $_GET['min_price'] : 0;
 

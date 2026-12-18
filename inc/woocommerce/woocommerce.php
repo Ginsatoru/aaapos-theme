@@ -86,27 +86,30 @@ function aaapos_get_shop_max_price()
  */
 function aaapos_get_context_max_price($args)
 {
-    unset($args['paged'], $args['posts_per_page'], $args['meta_query'], $args['orderby'], $args['order'], $args['meta_key'], $args['fields']);
+    // Product IDs come from get_posts() (filters suppressed), so the
+    // live price filter, sorting and other WooCommerce query hooks
+    // can't shrink this to the current filtered range.
+    $ids = function_exists('aaapos_filter_context_ids')
+        ? aaapos_filter_context_ids(isset($args['s']) ? (string) $args['s'] : '')
+        : [];
 
-    $args = wp_parse_args($args, [
-        'post_type'   => 'product',
-        'post_status' => 'publish',
-    ]);
-
-    $args['posts_per_page'] = 1;
-    $args['orderby']        = 'meta_value_num';
-    $args['meta_key']       = '_price';
-    $args['order']          = 'DESC';
-
-    $query = new WP_Query($args);
-
-    if (empty($query->posts)) {
+    if (empty($ids)) {
         return 0;
     }
 
-    $product = wc_get_product($query->posts[0]->ID);
+    // Variable products store one _price row per variation price on the
+    // parent, so MAX() covers them too.
+    global $wpdb;
+    $ids = implode(',', array_map('intval', $ids));
+    $max = $wpdb->get_var("
+        SELECT MAX( CAST( meta_value AS DECIMAL(10,2) ) )
+        FROM {$wpdb->postmeta}
+        WHERE meta_key = '_price'
+        AND post_id IN ($ids)
+        AND meta_value REGEXP '^[0-9]+(\\.[0-9]+)?$'
+    ");
 
-    return $product ? (int) ceil((float) $product->get_price()) : 0;
+    return (int) ceil((float) $max);
 }
 
 /**

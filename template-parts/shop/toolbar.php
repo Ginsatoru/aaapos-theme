@@ -108,12 +108,12 @@ global $shop_search_url, $current_archive_url, $clear_filters_url,
                                 name="min_price"
                                 min="0" max="<?php echo esc_attr($max_product_price); ?>"
                                 value="<?php echo esc_attr($current_min_price); ?>"
-                                step="5" />
+                                step="1" />
                             <input type="range" class="shop-filter__range" id="aaapos-range-max"
                                 name="max_price"
                                 min="0" max="<?php echo esc_attr($max_product_price); ?>"
                                 value="<?php echo esc_attr($current_max_price); ?>"
-                                step="5" />
+                                step="1" />
                         </div>
                     </div>
 
