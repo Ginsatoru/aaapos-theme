@@ -81,13 +81,15 @@ $clear_filters_url = esc_url(remove_query_arg(array_merge(['min_price', 'max_pri
                 <?php endif; ?>
 
                 <?php
+                // Category filter and toolbar show even when filters return
+                // no products, so the user can change or clear them.
+                if ($show_category_filter && (is_shop() || is_product_category())) {
+                    aaapos_render_category_filter();
+                }
+
+                get_template_part('template-parts/shop/toolbar');
+
                 if (woocommerce_product_loop()) {
-
-                    if ($show_category_filter && (is_shop() || is_product_category())) {
-                        aaapos_render_category_filter();
-                    }
-
-                    get_template_part('template-parts/shop/toolbar');
 
                     woocommerce_product_loop_start();
 

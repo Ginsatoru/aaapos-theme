@@ -70,3 +70,10 @@
   font-size: var(--text-lg);
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
+
+/* Shop no-results box: toolbar grey, no border, black text */
+.woocommerce-no-products-found {
+  background: #F3F5FA;
+  border: 0;
+  color: #000000;
+}
