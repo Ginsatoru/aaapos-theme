@@ -109,9 +109,13 @@
     // While a product is flying to the cart, the badge keeps showing the
     // old number; the new number appears and pops on landing, together
     // with the cart icon, instead of changing as soon as the cart updates
-    // (which is usually mid-flight)
+    // (which is usually mid-flight).
+    // On a slow server the cart may not have updated yet when it lands,
+    // so the badge adds the quantity itself right away (optimistic); when
+    // the server's number arrives it is applied quietly, no second pop.
     var flying = 0;
     var last = {};
+    var awaiting = 0; // optimistic adds not yet confirmed by the server
 
     function badges() {
         return document.querySelectorAll('.site-header .cart-count');
@@ -148,10 +152,19 @@
                     return;
                 }
                 last[i] = n;
+                if (awaiting) return; // server catching up with our optimistic number
                 if (n !== '0' && n !== '') popBadge(el);
             });
         }
         read();
+
+        // WooCommerce has applied the server's cart (fragments are in place
+        // before it fires added_to_cart), so the optimistic add is confirmed
+        if (window.jQuery) {
+            window.jQuery(document.body).on('added_to_cart', function () {
+                setTimeout(function () { awaiting = 0; }, 0);
+            });
+        }
         new MutationObserver(read).observe(header, { childList: true, characterData: true, subtree: true });
     }
 
@@ -179,7 +192,20 @@
         return null;
     }
 
-    function flyToCart(img) {
+    function addOptimistic(qty) {
+        awaiting++;
+        badges().forEach(function (el, i) {
+            var n = String((parseInt(last[i], 10) || 0) + qty);
+            last[i] = n;
+            el.textContent = n;
+            el.style.display = '';
+            popBadge(el);
+        });
+        // Safety net: if the server never confirms, stop waiting
+        setTimeout(function () { awaiting = Math.max(0, awaiting - 1); }, 10000);
+    }
+
+    function flyToCart(img, qty) {
         var target = document.querySelector('.header-cart-wrapper > .header-action, .header-cart-wrapper > a');
         if (!img || !target || !document.body.animate) return;
 
@@ -190,7 +216,14 @@
         flying++;
         function landed() {
             flying = Math.max(0, flying - 1);
-            if (!flying) showPending();
+            var serverDone = Array.prototype.some.call(badges(), function (el) {
+                return el.dataset.pending !== undefined;
+            });
+            if (serverDone) {
+                if (!flying) showPending();
+            } else {
+                addOptimistic(qty || 1);
+            }
         }
 
         // Start as a square tile centred on the photo, at most 160px
@@ -252,7 +285,9 @@
         if (button.disabled || button.classList.contains('disabled') ||
             button.classList.contains('wc-variation-selection-needed') || button.classList.contains('loading')) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        flyToCart(productImageFor(button));
+        var qtyInput = button.closest('form.cart') && button.closest('form.cart').querySelector('input.qty');
+        var qty = parseInt(button.dataset.quantity || (qtyInput && qtyInput.value) || 1, 10) || 1;
+        flyToCart(productImageFor(button), qty);
     }, true);
 
     window.aaaposPop = { open: open, close: close, toggle: toggle, isOpen: isOpen, numberIn: numberIn, enter: enter, flyToCart: flyToCart };

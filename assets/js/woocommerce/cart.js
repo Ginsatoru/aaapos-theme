@@ -417,6 +417,69 @@ class CartManager {
     }
   }
 
+  // Read "1.234,56" / "1,234.56" / "23,00" style amounts
+  parseAmount(text) {
+    const raw = (text || "").replace(/[^\d.,]/g, "");
+    const m = raw.match(/[.,](\d{1,2})$/);
+    if (!m) return { value: parseFloat(raw.replace(/[.,]/g, "")) || 0, dec: 0, decSep: ".", thouSep: "" };
+    const decSep = raw.charAt(raw.length - m[1].length - 1);
+    const intPart = raw.slice(0, raw.length - m[1].length - 1);
+    const thouSep = /[.,]/.test(intPart) ? intPart.match(/[.,]/)[0] : "";
+    return { value: parseFloat(intPart.replace(/[.,]/g, "") + "." + m[1]) || 0, dec: m[1].length, decSep, thouSep };
+  }
+
+  formatAmount(value, fmt) {
+    let [int, dec] = Math.max(0, value).toFixed(fmt.dec).split(".");
+    if (fmt.thouSep) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, fmt.thouSep);
+    return dec ? int + fmt.decSep + dec : int;
+  }
+
+  // Swap the number inside an amount element, keeping its markup
+  // (currency symbol spans etc.)
+  setAmountText(el, value, fmt) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (/\d/.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(/[\d.,]*\d[\d.,]*/, this.formatAmount(value, fmt));
+        return;
+      }
+    }
+  }
+
+  optimisticRemove(listItem) {
+    const qtyEl = listItem.querySelector(".cart-item-quantity");
+    const priceEl = listItem.querySelector(".cart-item-price");
+    const qty = parseInt(qtyEl ? qtyEl.textContent : "1", 10) || 1;
+    const price = priceEl ? this.parseAmount(priceEl.textContent).value : 0;
+
+    // Remember what was there, to put it back if the removal fails
+    const saved = Array.from(document.querySelectorAll(
+      ".cart-subtotal-amount, .site-header .cart-count, .cart-item-count"
+    )).map((el) => [el, el.innerHTML, el.style.display]);
+
+    document.querySelectorAll(".cart-subtotal-amount").forEach((el) => {
+      const fmt = this.parseAmount(el.textContent);
+      this.setAmountText(el, fmt.value - price * qty, fmt);
+    });
+
+    document.querySelectorAll(".site-header .cart-count").forEach((el) => {
+      const n = Math.max(0, (parseInt(el.textContent, 10) || 0) - qty);
+      el.textContent = n;
+      el.style.display = n > 0 ? "" : "none";
+    });
+
+    document.querySelectorAll(".cart-item-count").forEach((el) => {
+      const n = Math.max(0, (parseInt(el.textContent, 10) || 0) - qty);
+      el.textContent = el.textContent.replace(/\d+/, n).replace(/\bitems?\b/, n === 1 ? "item" : "items");
+    });
+
+    return () => saved.forEach(([el, html, display]) => {
+      el.innerHTML = html;
+      el.style.display = display;
+    });
+  }
+
   async removeFromCart(button) {
     const cartItemKey = button.dataset.cartItemKey;
 
@@ -427,6 +490,11 @@ class CartManager {
 
     const listItem = button.closest(".cart-dropdown-item");
     if (listItem) listItem.style.pointerEvents = "none";
+
+    // Update the subtotal, item count and badge straight away from the
+    // removed item's own price and quantity; the server's numbers replace
+    // them when it answers (usually identical)
+    const undoOptimistic = listItem ? this.optimisticRemove(listItem) : null;
 
     // Keep the cart dropdown open while (and after) the item is removed:
     // the removed button losing focus or the list getting shorter under
@@ -540,8 +608,9 @@ class CartManager {
       console.error("Remove from cart error:", error);
       this.showMessage("Failed to remove item. Please try again.", "error");
 
-      // Bring the item back
+      // Bring the item back, and its numbers
       removeFailed = true;
+      if (undoOptimistic) undoOptimistic();
       slideAnims.forEach((a) => a.cancel());
       if (listItem) {
         listItem.style.overflow = "";

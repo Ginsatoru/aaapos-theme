@@ -441,8 +441,10 @@
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
-#page:has(.nav-menu li.is-open)::after,
-#page:has(.nav-menu li:focus-within)::after {
+/* Only menu items with a dropdown dim the page (clicking a plain link
+   like Home focuses it, which used to trigger the overlay too) */
+#page:has(.nav-menu li.menu-item-has-children.is-open)::after,
+#page:has(.nav-menu li.menu-item-has-children:focus-within)::after {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
